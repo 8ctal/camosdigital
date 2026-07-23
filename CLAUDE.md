@@ -1,5 +1,16 @@
 # CAMOS Digital — landing page
 
+## Deploy (IMPORTANT — static export)
+
+Live on **GitHub Pages** at `camosdigital.com`, repo `8ctal/camosdigital` (public — free Pages requires it), auto-deployed by `.github/workflows/deploy.yml` on push to `main`. **`next.config.ts` sets `output: "export"`, so there is NO server**: no API routes, no server actions, no ISR. Consequences already handled — do not "fix" them by adding an API route:
+- Flee's chat answers from the KB **in the browser** (`lib/assistant/answer.ts`); the old `/api/assistant` was removed. An LLM upgrade would need a real server host.
+- Google reviews are baked at **build time** by `scripts/fetch-reviews.mjs` → `public/reviews.json` (gitignored), driven by repo secrets `GOOGLE_PLACES_API_KEY` + `GOOGLE_PLACE_ID`; missing → testimonials show the honest empty state.
+- `next/image` needs `unoptimized`; `trailingSlash: true` so `/blog/` resolves on Pages; `public/CNAME` + `public/.nojekyll` must stay.
+- `app/sitemap.ts` / `app/robots.ts` need `export const dynamic = "force-static"`.
+- Local `assets/`, `PRODUCT.md`, `ASSISTANT.md`, `design-ideas/` are gitignored (public repo).
+
+**gh CLI:** this repo lives under `workspace/personal/`, so it uses the **8ctal** account — load the token first per `~/.config/gh-multi/AGENTS.md` (`. "$env:USERPROFILE\.config\gh-multi\load-gh-token.ps1"`). Remote is `git@github.com-personal:8ctal/camosdigital.git`.
+
 Next.js 16 (App Router) + Tailwind v4 + GSAP/ScrollTrigger + Lenis + three.js (r3f/drei). Package manager: pnpm. Dev server: `pnpm dev`. framer-motion was removed — all JS motion goes through GSAP. Performance: `lib/lite.ts` is the user-facing "lite mode" (Zap toggle in the Nav) that unmounts the WebGL stages (FleeStage, SignalField, GoogleLogo3D), pointer glows and the gallery autorotate; every new heavy visual must gate on `useLiteMode()` in addition to `prefers-reduced-motion`.
 
 ## Page structure
