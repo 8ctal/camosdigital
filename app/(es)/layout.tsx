@@ -40,7 +40,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CAMOS Digital — Construimos inteligencia digital",
     description:
-      "Un estudio AI-first que construye experiencias que piensan. No páginas web.",
+      "Branding, software a medida y marketing digital para pymes de Colombia y LATAM.",
     type: "website",
     locale: "es_CO",
     siteName: "CAMOS Digital",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "CAMOS Digital — Construimos inteligencia digital",
     description:
-      "Un estudio AI-first que construye experiencias que piensan. No páginas web.",
+      "Branding, software a medida y marketing digital para pymes de Colombia y LATAM.",
   },
 };
 

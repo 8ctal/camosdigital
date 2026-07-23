@@ -38,7 +38,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CAMOS Digital — We build digital intelligence",
     description:
-      "An AI-first studio building experiences that think. Not websites.",
+      "Branding, custom software and digital marketing for SMBs in Colombia and LATAM.",
     type: "website",
     locale: "en_US",
     siteName: "CAMOS Digital",
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "CAMOS Digital — We build digital intelligence",
     description:
-      "An AI-first studio building experiences that think. Not websites.",
+      "Branding, custom software and digital marketing for SMBs in Colombia and LATAM.",
   },
 };
 
