@@ -96,19 +96,9 @@ export function Manifesto() {
         const words = gsap.utils.toArray<HTMLElement>("[data-w]", el);
         if (words.length === 0) return;
 
-        // On first arrival, gently auto-play the reveal until the statement
-        // has landed (~half the pin), then release. Any scroll input cancels
-        // it instantly, so the reader is never trapped.
-        ScrollTrigger.create({
-          trigger: el,
-          start: "top top",
-          once: true,
-          onEnter: () => {
-            const top = el.getBoundingClientRect().top + window.scrollY;
-            const range = el.offsetHeight - window.innerHeight;
-            autoScroll(top + range * 0.5, 3.6);
-          },
-        });
+        /* NB: the guided auto-scroll through this section lives in Hero.tsx —
+           it owns the whole hero → thesis → services sequence. Here we only
+           scrub the word reveal against the reader's scroll position. */
 
         // Start state: dim. The accent word's inner span keeps its accent2
         // class (overriding the parent color tween), so its dimness comes

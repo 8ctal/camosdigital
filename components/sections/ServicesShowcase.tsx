@@ -271,14 +271,17 @@ export function ServicesShowcase() {
             </ul>
           </div>
 
-          <div className="relative mt-10 grid min-w-0">
+          {/* grid-cols-[minmax(0,1fr)]: an implicit grid track sizes to the
+              scene's min-content and would push ~20px past a 390px screen —
+              cap the column (and each item) at the container instead */}
+          <div className="relative mt-10 grid grid-cols-[minmax(0,1fr)]">
             {SCENES.map((scene, i) => {
               const isActive = i === active;
               return (
                 <div
                   key={i}
                   aria-hidden={!isActive}
-                  className={`col-start-1 row-start-1 mx-auto w-full max-w-[27rem] transition-opacity duration-500 ${
+                  className={`col-start-1 row-start-1 mx-auto w-full min-w-0 max-w-[27rem] transition-opacity duration-500 ${
                     isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >

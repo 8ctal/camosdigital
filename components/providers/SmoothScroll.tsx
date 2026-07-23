@@ -14,8 +14,12 @@ type LenisContextValue = {
   scrollTo: (target: string | number, offset?: number) => void;
   /** freeze page scrolling while an overlay owns the screen */
   setStopped: (stopped: boolean) => void;
-  /** gently auto-advance to a pixel offset; any user scroll input cancels it */
-  autoScroll: (target: number, duration?: number) => void;
+  /**
+   * Gently auto-advance to a pixel offset; any user scroll input cancels it.
+   * `onArrive` fires only when it got there on its own — never after a cancel,
+   * so guided sequences stop the moment the reader takes over.
+   */
+  autoScroll: (target: number, duration?: number, onArrive?: () => void) => void;
 };
 
 const LenisContext = createContext<LenisContextValue>({
@@ -95,25 +99,38 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   /* Auto-play the scroll through a stretch (the thesis reveal), but hand
      control straight back the moment the visitor touches the wheel, a key or
      the screen. Without Lenis (reduced motion) it does nothing. */
-  const autoScroll = (target: number, duration = 3.6) => {
+  const autoScroll = (
+    target: number,
+    duration = 3.6,
+    onArrive?: () => void,
+  ) => {
     const lenis = lenisRef.current;
     if (!lenis) return;
     let done = false;
-    const stop = () => {
+    const unlisten = () => {
+      window.removeEventListener("wheel", cancel);
+      window.removeEventListener("touchstart", cancel);
+      window.removeEventListener("keydown", cancel);
+    };
+    // the reader took over — freeze where we are and drop the sequence
+    function cancel() {
       if (done) return;
       done = true;
-      lenis.scrollTo(lenis.animatedScroll, { immediate: true });
-      window.removeEventListener("wheel", stop);
-      window.removeEventListener("touchstart", stop);
-      window.removeEventListener("keydown", stop);
-    };
-    window.addEventListener("wheel", stop, { passive: true });
-    window.addEventListener("touchstart", stop, { passive: true });
-    window.addEventListener("keydown", stop);
+      lenis!.scrollTo(lenis!.animatedScroll, { immediate: true });
+      unlisten();
+    }
+    window.addEventListener("wheel", cancel, { passive: true });
+    window.addEventListener("touchstart", cancel, { passive: true });
+    window.addEventListener("keydown", cancel);
     lenis.scrollTo(target, {
       duration,
       easing: (t: number) => 1 - Math.pow(1 - t, 3),
-      onComplete: stop,
+      onComplete: () => {
+        if (done) return;
+        done = true;
+        unlisten();
+        onArrive?.();
+      },
     });
   };
 

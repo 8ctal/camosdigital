@@ -48,30 +48,58 @@ export function Hero() {
   const { bootDone } = useBootState();
   const t = COPY[useLocale()];
 
-  // Not everyone scrolls — so after the hero has been read for a moment,
-  // gently pull the page into the thesis (whose own reveal then auto-plays).
-  // Only if they're still at the top, and any wheel/touch/key cancels it.
+  /* Not everyone scrolls, so the hero hands the reader a guided intro: after a
+     beat it drifts through the thesis reveal and lands on the services, then
+     lets go. One owner for the whole sequence (chained through `onArrive`) —
+     driving it from two ScrollTriggers meant the first leg stopped exactly on
+     the second's start line and never crossed it. Any input cancels. */
   useEffect(() => {
     if (!bootDone) return;
     let cancelled = false;
-    const startNudge = () => {
-      if (cancelled || window.scrollY > 20) return;
-      const story = document.querySelector("#story");
-      if (!story) return;
-      const top = story.getBoundingClientRect().top + window.scrollY;
-      autoScroll(top, 2.2);
-    };
+    let started = false;
+
+    // Only watches for the reader scrolling *before* the intro begins. Once it
+    // starts, this must stand down — otherwise our own programmatic scroll
+    // trips it and kills the rest of the sequence. From then on, cancelling is
+    // autoScroll's job (it listens for wheel/touch/key).
     const onScroll = () => {
-      if (window.scrollY > 20) cancel();
-    };
-    const cancel = () => {
+      if (started || window.scrollY <= 20) return;
       cancelled = true;
+      stopWatching();
+    };
+    const stopWatching = () => {
       window.clearTimeout(timer);
       window.removeEventListener("scroll", onScroll);
     };
+
+    const toServices = () => {
+      const services = document.querySelector("#services");
+      if (cancelled || !services) return;
+      const target = services.getBoundingClientRect().top + window.scrollY - 64;
+      // a beat so the finished statement registers before moving on
+      window.setTimeout(() => {
+        if (!cancelled) autoScroll(target, 2.6);
+      }, 700);
+    };
+
+    const startNudge = () => {
+      if (cancelled || window.scrollY > 20) return;
+      const story = document.querySelector<HTMLElement>("#story");
+      if (!story) return;
+      started = true;
+      stopWatching();
+      const top = story.getBoundingClientRect().top + window.scrollY;
+      // scroll through the pinned thesis so its word reveal scrubs on the way
+      const revealEnd = top + (story.offsetHeight - window.innerHeight) * 0.5;
+      autoScroll(revealEnd, 5, toServices);
+    };
+
     const timer = window.setTimeout(startNudge, 4000);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return cancel;
+    return () => {
+      cancelled = true;
+      stopWatching();
+    };
   }, [bootDone, autoScroll]);
 
   // hide-on-mount + scroll departure: runs once, independent of the boot gate

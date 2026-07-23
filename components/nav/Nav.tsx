@@ -2,6 +2,7 @@
 
 import { Menu, X, Zap, ZapOff } from "lucide-react";
 import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { localePath, useLocale, type Locale } from "@/lib/i18n";
 import { toggleLite, useLiteMode } from "@/lib/lite";
@@ -283,8 +284,12 @@ export function Nav() {
         </div>
       </nav>
 
-      {/* mobile menu — blurs the page behind, centres the section list */}
-      {menuOpen ? (
+      {/* Mobile menu — portalled to <body> on purpose: once scrolled, the
+          header carries `backdrop-blur`, and a filtered ancestor becomes the
+          containing block for fixed children, which trapped this overlay
+          inside the 64px bar. */}
+      {menuOpen
+        ? createPortal(
         <div
           role="dialog"
           aria-modal="true"
@@ -362,8 +367,10 @@ export function Nav() {
               ))}
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </header>
   );
 }
