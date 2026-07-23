@@ -1,0 +1,467 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  /* ── CAMOS palette (brief-exact) ─────────────────────────── */
+  --color-bg0: #0b0b0d;
+  --color-bg1: #121218;
+  --color-bg2: #18181e;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-line-strong: rgba(255, 255, 255, 0.14);
+  --color-txt0: #ffffff;
+  --color-txt1: #a4a7b5;
+  /* brief's #6B7280 fails WCAG AA (3.66:1 on bg2) at caption sizes; #8b90a0
+     keeps the muted register and clears 4.5:1 on every surface */
+  --color-txt2: #8b90a0;
+  --color-accent: #523eed;
+  --color-accent2: #8189fe;
+  --color-hover-accent: rgba(129, 137, 254, 0.15);
+
+  /* ── light surface (selling sections) ────────────────────── */
+  --color-paper0: #f6f5f1;
+  --color-paper1: #edece6;
+  --color-paper2: #ffffff;
+  --color-ink0: #101014;
+  --color-ink1: #3f4150;
+  --color-ink2: #6c6f7f;
+  --color-line-dark: rgba(12, 12, 18, 0.1);
+  --color-line-dark-strong: rgba(12, 12, 18, 0.18);
+  --color-hover-accent-dark: rgba(82, 62, 237, 0.08);
+
+  /* ── type ────────────────────────────────────────────────── */
+  --text-hero: clamp(2.5rem, 7.2vw, 5.5rem);
+  --text-hero--line-height: 1.02;
+  --text-hero--letter-spacing: -0.035em;
+  --text-h2: clamp(1.85rem, 4.2vw, 3.75rem);
+  --text-h2--line-height: 1.08;
+  --text-h2--letter-spacing: -0.03em;
+  --text-h3: clamp(1.25rem, 2.2vw, 1.75rem);
+  --text-h3--line-height: 1.2;
+  --text-h3--letter-spacing: -0.02em;
+
+  /* ── motion ──────────────────────────────────────────────── */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-soft: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ── rhythm ──────────────────────────────────────────────── */
+  --spacing-section: clamp(5rem, 1.5rem + 12vw, 14rem);
+  --spacing-gutter: clamp(1.25rem, 4vw, 4rem);
+}
+
+/* ─────────────────────────────────────────────────────────────
+   base
+───────────────────────────────────────────────────────────── */
+
+html {
+  scroll-behavior: auto; /* Lenis owns scrolling */
+}
+
+/* lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+/* custom circle cursor active (only ever set on hover:hover + pointer:fine
+   + no-reduced-motion devices, so the system cursor is never lost) */
+html.has-custom-cursor,
+html.has-custom-cursor * {
+  cursor: none !important;
+}
+
+/* boot sequence: the fixed overlay covers the page; scrolling is NEVER
+   disabled at the html level — a stalled boot once held the whole page
+   hostage on phones via overflow:hidden. The overlay itself absorbs
+   gestures (touch-none on its root) while it exists. */
+
+/* the fixed Flee canvas overlays the page at z-40; r3f re-enables pointer
+   events on its internal wrappers, which would swallow every click under
+   it (buttons, links, the Calendly iframe) — force the whole subtree inert */
+[data-flee-stage] div,
+[data-flee-stage] canvas {
+  pointer-events: none !important;
+}
+
+body {
+  background: var(--color-bg0);
+  color: var(--color-txt1);
+  /* one typeface everywhere (Gilroy slot — currently Poppins via next/font);
+     the terminal devices above are the same font in a label register */
+  font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: var(--color-txt0);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent2);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+/* thin, quiet scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg0);
+}
+::-webkit-scrollbar-thumb {
+  background: #26262e;
+  border-radius: 5px;
+  border: 2px solid var(--color-bg0);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #34343e;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   shared devices
+───────────────────────────────────────────────────────────── */
+
+/* terminal eyebrow — [ 01 — problem ] (brand font, label register) */
+.eyebrow {
+  font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-txt2);
+  white-space: nowrap;
+}
+.eyebrow b {
+  color: var(--color-accent2);
+  font-weight: 600;
+}
+
+/* comment annotation — // signal: live (brand font, muted register) */
+.annotation {
+  font-family: var(--font-brand), ui-sans-serif, system-ui, sans-serif;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  color: var(--color-txt2);
+}
+
+/* hairline rule */
+.hairline {
+  height: 1px;
+  background: var(--color-line);
+  border: 0;
+}
+
+/* blinking block caret — the seed of Flee */
+.caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 1em;
+  margin-left: 0.12em;
+  background: var(--color-accent2);
+  vertical-align: text-bottom;
+  animation: caret-blink 1.1s steps(1) infinite;
+}
+@keyframes caret-blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* section shell — one chapter ≈ one viewport */
+.section {
+  position: relative;
+  padding-block: var(--spacing-section);
+  padding-inline: var(--spacing-gutter);
+}
+
+.section-inner {
+  max-width: 80rem;
+  margin-inline: auto;
+}
+
+/* software panel chrome */
+.panel {
+  background: var(--color-bg2);
+  border: 1px solid var(--color-line);
+  border-radius: 14px;
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.04) inset,
+    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+  overflow: hidden;
+}
+
+/* tonal-pill wash — a soft light blooms from the top edge on hover
+   (YouTube-style). Applied via .btn-glow on Button and the key CTAs. */
+.btn-glow {
+  position: relative;
+  overflow: hidden;
+}
+.btn-glow::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    120% 130% at 50% -20%,
+    rgba(255, 255, 255, 0.22),
+    transparent 55%
+  );
+  opacity: 0;
+  transition: opacity 0.3s var(--ease-soft);
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .btn-glow:hover::after {
+    opacity: 1;
+  }
+}
+
+/* tonal button on light surfaces — ink-tinted fill instead of white/… */
+[data-surface="light"] .btn-tonal {
+  background: rgba(12, 12, 18, 0.05);
+  color: var(--color-ink1);
+  box-shadow: inset 0 0 0 1px rgba(12, 12, 18, 0.08);
+}
+[data-surface="light"] .btn-tonal:hover {
+  background: rgba(12, 12, 18, 0.09);
+  color: var(--color-ink0);
+}
+
+/* brand marquee — track holds two copies, so -50% loops seamlessly */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes flee-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+/* gentle 3D coin-tilt for the Google mark in the SEO scene — never goes
+   fully edge-on, so the logo stays recognisable while reading as 3D */
+@keyframes logo-flip {
+  0%,
+  100% {
+    transform: rotateY(-30deg) rotateX(8deg);
+  }
+  50% {
+    transform: rotateY(30deg) rotateX(-6deg);
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   light surface — selling sections carry data-surface="light";
+   shared devices re-ink themselves for paper backgrounds
+───────────────────────────────────────────────────────────── */
+
+[data-surface="light"] {
+  color: var(--color-ink1);
+}
+
+[data-surface="light"] .eyebrow {
+  color: var(--color-ink2);
+}
+[data-surface="light"] .eyebrow b {
+  color: var(--color-accent);
+}
+
+[data-surface="light"] .annotation {
+  color: var(--color-ink2);
+}
+
+[data-surface="light"] .hairline {
+  background: var(--color-line-dark);
+}
+
+[data-surface="light"] .panel {
+  background: var(--color-paper2);
+  border-color: var(--color-line-dark);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.7) inset,
+    0 24px 60px -30px rgba(12, 12, 18, 0.25);
+}
+
+[data-surface="light"] ::selection {
+  background: var(--color-accent);
+  color: #ffffff;
+}
+
+/* ─────────────────────────────────────────────────────────────
+   reduced motion
+───────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* shadcn token bridge. Two deliberate edits vs. the generated block:
+   (1) shadcn's --color-accent would silently override the CAMOS violet
+       accent declared in @theme above (later declaration wins) — its
+       accent pair is remapped to accent-ui/accent-ui-foreground;
+   (2) --font-sans self-referenced (circular var) — mapped to Hack so any
+       shadcn component inherits the site's mono voice. */
+@theme inline {
+  --font-heading: var(--font-brand);
+  --font-sans: var(--font-brand);
+  --font-mono: var(--font-brand);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-ui-foreground: var(--accent-foreground);
+  --color-accent-ui: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --color-foreground: var(--foreground);
+  --color-background: var(--background);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.145 0 0);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.145 0 0);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.145 0 0);
+  --primary: oklch(0.205 0 0);
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: oklch(0.97 0 0);
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: oklch(0.97 0 0);
+  --muted-foreground: oklch(0.556 0 0);
+  --accent: oklch(0.97 0 0);
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: oklch(0.922 0 0);
+  --input: oklch(0.922 0 0);
+  --ring: oklch(0.708 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --radius: 0.625rem;
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+}
+
+.dark {
+  --background: oklch(0.145 0 0);
+  --foreground: oklch(0.985 0 0);
+  --card: oklch(0.205 0 0);
+  --card-foreground: oklch(0.985 0 0);
+  --popover: oklch(0.205 0 0);
+  --popover-foreground: oklch(0.985 0 0);
+  --primary: oklch(0.922 0 0);
+  --primary-foreground: oklch(0.205 0 0);
+  --secondary: oklch(0.269 0 0);
+  --secondary-foreground: oklch(0.985 0 0);
+  --muted: oklch(0.269 0 0);
+  --muted-foreground: oklch(0.708 0 0);
+  --accent: oklch(0.269 0 0);
+  --accent-foreground: oklch(0.985 0 0);
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: oklch(1 0 0 / 10%);
+  --input: oklch(1 0 0 / 15%);
+  --ring: oklch(0.556 0 0);
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.205 0 0);
+  --sidebar-foreground: oklch(0.985 0 0);
+  --sidebar-primary: oklch(0.488 0.243 264.376);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.269 0 0);
+  --sidebar-accent-foreground: oklch(0.985 0 0);
+  --sidebar-border: oklch(1 0 0 / 10%);
+  --sidebar-ring: oklch(0.556 0 0);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ── brand-token insurance ─────────────────────────────────────
+   Last @theme wins in Tailwind v4. shadcn's init once hijacked
+   --color-accent (white-ish buttons with invisible labels); these
+   re-assertions at the very end of the file guarantee the CAMOS
+   palette survives any future import/init reshuffle above. */
+@theme {
+  --color-accent: #523eed;
+  --color-accent2: #8189fe;
+  --color-hover-accent: rgba(129, 137, 254, 0.15);
+  --color-hover-accent-dark: rgba(82, 62, 237, 0.08);
+}
