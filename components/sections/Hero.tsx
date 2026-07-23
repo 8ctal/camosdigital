@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
 import { useGSAP } from "@gsap/react";
 import { gsap } from "@/lib/gsap";
@@ -23,7 +23,6 @@ const COPY = {
     /** the last headline line types itself through the three pillars */
     typed: ["digital.", "de marca.", "que vende.", "a tu medida."],
     typedSr: "digital",
-    mutedLine: "No páginas web.",
     sub: "Branding, marketing digital y software a medida — web y móvil. Diseñamos la marca, construimos el producto y lo hacemos crecer con datos e IA.",
     ctaStart: "agendar una llamada",
     ctaQuote: "cotizar mi proyecto",
@@ -35,7 +34,6 @@ const COPY = {
     heroLines: ["We build", "digital"],
     typed: ["intelligence.", "brands.", "products.", "growth."],
     typedSr: "intelligence",
-    mutedLine: "Not websites.",
     sub: "Branding, digital marketing and custom software — web and mobile. We design the brand, build the product and grow it with data and AI.",
     ctaStart: "book a call",
     ctaQuote: "get a quote",
@@ -46,9 +44,35 @@ const COPY = {
 
 export function Hero() {
   const ref = useRef<HTMLElement>(null);
-  const { scrollTo } = useLenis();
+  const { scrollTo, autoScroll } = useLenis();
   const { bootDone } = useBootState();
   const t = COPY[useLocale()];
+
+  // Not everyone scrolls — so after the hero has been read for a moment,
+  // gently pull the page into the thesis (whose own reveal then auto-plays).
+  // Only if they're still at the top, and any wheel/touch/key cancels it.
+  useEffect(() => {
+    if (!bootDone) return;
+    let cancelled = false;
+    const startNudge = () => {
+      if (cancelled || window.scrollY > 20) return;
+      const story = document.querySelector("#story");
+      if (!story) return;
+      const top = story.getBoundingClientRect().top + window.scrollY;
+      autoScroll(top, 2.2);
+    };
+    const onScroll = () => {
+      if (window.scrollY > 20) cancel();
+    };
+    const cancel = () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.removeEventListener("scroll", onScroll);
+    };
+    const timer = window.setTimeout(startNudge, 4000);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return cancel;
+  }, [bootDone, autoScroll]);
 
   // hide-on-mount + scroll departure: runs once, independent of the boot gate
   useGSAP(
@@ -140,9 +164,6 @@ export function Hero() {
               style={{ height: "0.82em", width: "0.5em" }}
               aria-hidden="true"
             />
-          </span>
-          <span data-hero className="block text-txt2">
-            {t.mutedLine}
           </span>
         </h1>
 

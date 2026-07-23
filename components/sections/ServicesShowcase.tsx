@@ -8,6 +8,7 @@ import { SectionLabel } from "@/components/ui/SectionLabel";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { useLocale } from "@/lib/i18n";
 import { useLiteMode } from "@/lib/lite";
+import { ServiceCards } from "./services/ServiceCards";
 import { SceneBrand } from "./services/scenes/SceneBrand";
 import { SceneGeo } from "./services/scenes/SceneGeo";
 import { SceneSeo } from "./services/scenes/SceneSeo";
@@ -121,6 +122,8 @@ export function ServicesShowcase() {
     const root = sectionRef.current;
     if (!root || lite) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // the rotating accordion is the mobile view; desktop shows static cards
+    if (window.matchMedia("(min-width: 1024px)").matches) return;
 
     let raf = 0;
     let last = performance.now();
@@ -193,9 +196,9 @@ export function ServicesShowcase() {
           </p>
         </div>
 
-        <div className="mt-14 grid items-center gap-12 lg:grid-cols-2 lg:gap-14">
-          {/* the three axes — one open at a time */}
-          <div data-reveal className="min-w-0">
+        {/* MOBILE — the rotating accordion + one cross-faded stage */}
+        <div className="mt-14 lg:hidden">
+          <div className="min-w-0">
             <ul className="divide-y divide-line-dark border-y border-line-dark">
               {t.axes.map((axis, i) => {
                 const Icon = ICONS[i];
@@ -266,25 +269,9 @@ export function ServicesShowcase() {
                 );
               })}
             </ul>
-
-            <div className="mt-8 flex flex-wrap items-center gap-6 max-sm:justify-center">
-              <a
-                href="#quote"
-                onClick={(e) => {
-                  e.preventDefault();
-                  scrollTo("#quote", -80);
-                }}
-                className="btn-glow inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-accent px-6 text-[0.85rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
-              >
-                {locale === "es" ? "cotizar mi proyecto" : "get a quote"}
-                <span aria-hidden="true">→</span>
-              </a>
-              <p className="annotation max-w-[16rem]">{t.annotation}</p>
-            </div>
           </div>
 
-          {/* the rotating stage — scenes overlaid in one cell, cross-faded */}
-          <div className="relative grid min-w-0">
+          <div className="relative mt-10 grid min-w-0">
             {SCENES.map((scene, i) => {
               const isActive = i === active;
               return (
@@ -292,9 +279,7 @@ export function ServicesShowcase() {
                   key={i}
                   aria-hidden={!isActive}
                   className={`col-start-1 row-start-1 mx-auto w-full max-w-[27rem] transition-opacity duration-500 ${
-                    isActive
-                      ? "opacity-100"
-                      : "pointer-events-none opacity-0"
+                    isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
                   {scene}
@@ -302,6 +287,27 @@ export function ServicesShowcase() {
               );
             })}
           </div>
+
+          <p className="annotation mt-8">{t.annotation}</p>
+        </div>
+
+        {/* DESKTOP — all three at once as cards, dealt in then gridded */}
+        <div data-reveal className="mt-14 hidden lg:block">
+          <ServiceCards axes={t.axes} icons={ICONS} colors={AXIS_COLORS} />
+        </div>
+
+        <div className="mt-12 flex flex-wrap items-center gap-6 max-lg:justify-center">
+          <a
+            href="#quote"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#quote", -80);
+            }}
+            className="btn-glow inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-accent px-6 text-[0.85rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
+          >
+            {locale === "es" ? "cotizar mi proyecto" : "get a quote"}
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </Reveal>
     </section>

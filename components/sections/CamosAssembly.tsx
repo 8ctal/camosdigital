@@ -132,7 +132,10 @@ export function CamosAssembly() {
 
   return (
     <section ref={ref} id="camos" className="relative min-h-[220vh] bg-bg0">
-      <div className="sticky top-0 flex h-svh flex-col items-center justify-center px-[var(--spacing-gutter)]">
+      {/* overflow-hidden on the sticky frame (NOT the section — that breaks the
+          pin) clips the horizontal letter-scatter so it never widens the page
+          on narrow phones */}
+      <div className="sticky top-0 flex h-svh flex-col items-center justify-center overflow-hidden px-[var(--spacing-gutter)]">
         <p className="annotation">{t.eyebrow}</p>
 
         <h2
