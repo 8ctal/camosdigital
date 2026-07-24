@@ -51,6 +51,14 @@ export function StructuredData({ locale }: { locale: Locale }) {
       url: SITE_URL,
       email: CONTACT_EMAIL,
       description: DESCRIPTION[locale],
+      // the brand mark Google can attach to the result; raster, since its
+      // logo guidelines still treat SVG as unreliable
+      logo: {
+        "@type": "ImageObject",
+        url: `${SITE_URL}/logo.png`,
+        width: 512,
+        height: 512,
+      },
       areaServed: ["CO", "LATAM"],
       sameAs: [FACEBOOK_URL, INSTAGRAM_URL],
     },

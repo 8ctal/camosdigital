@@ -13,7 +13,6 @@ type Axis = {
   name: string;
   tagline: string;
   body: string;
-  subs: readonly string[];
 };
 
 type ServiceCardsProps = {
@@ -28,14 +27,22 @@ const CARD_SCENES: readonly ReactNode[] = [
   <SceneSeo key="seo" />,
 ];
 
+/* the display_cards fan (design-ideas/display_cards.txt): the three cards
+   arrive as one skewed, desaturated deck stacked over the middle column, then
+   straighten out into the grid. Offsets are expressed relative to the grid
+   they will land in — ±(one column + the 24px gap) — plus the deck's own
+   diagonal step, so the tween is a plain "return to zero". */
+const SKEW = -8;
+const GRID_GAP = 24;
+const DECK_STEP_X = 26;
+const DECK_STEP_Y = 22;
+
 /**
  * Desktop view of the three pillars — all readable at once, no waiting for a
- * rotation. Built on GlowCard (the pointer-tracked conic border from
- * design-ideas/glowing_effect) and composed editorially: a ghost index
- * numeral carries the hierarchy by scale, hairlines do the dividing instead
- * of boxes, and each card's animated scene is pinned to the bottom so the
- * copy blocks align across the row. Cards deal in from a centred stack, then
- * settle into the grid; reduced motion just gets the grid.
+ * rotation. GlowCard (design-ideas/glowing_effect) supplies the pointer-tracked
+ * border; hierarchy comes from a ghost index numeral and hairlines rather than
+ * nested boxes, and each card's animated scene is pinned to the bottom so the
+ * copy blocks align across the row. Reduced motion just gets the grid.
  */
 export function ServiceCards({ axes, icons, colors }: ServiceCardsProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -50,48 +57,35 @@ export function ServiceCards({ axes, icons, colors }: ServiceCardsProps) {
         const cards = gsap.utils.toArray<HTMLElement>("[data-card]", root);
         if (cards.length < 3) return;
 
-        // stacked and fanned at the centre column…
-        gsap.set(cards[0], {
-          xPercent: 108,
-          rotate: 6,
-          scale: 0.9,
-          autoAlpha: 0,
-          transformOrigin: "bottom center",
-        });
-        gsap.set(cards[1], { yPercent: 9, scale: 0.94, autoAlpha: 0 });
-        gsap.set(cards[2], {
-          xPercent: -108,
-          rotate: -6,
-          scale: 0.9,
-          autoAlpha: 0,
-          transformOrigin: "bottom center",
+        // …the deck: stacked over the middle column, skewed and drained of
+        // colour, each card stepping down-right off the one behind it
+        cards.forEach((card, i) => {
+          gsap.set(card, {
+            xPercent: (1 - i) * 100,
+            x: (1 - i) * GRID_GAP + i * DECK_STEP_X,
+            y: i * DECK_STEP_Y,
+            skewY: SKEW,
+            scale: 0.94,
+            filter: "grayscale(1)",
+            zIndex: i,
+            transformOrigin: "center center",
+          });
         });
 
-        // …then dealt out: middle first, the wings fan after
-        gsap
-          .timeline({
-            scrollTrigger: { trigger: root, start: "top 75%", once: true },
-          })
-          .to(cards[1], {
-            yPercent: 0,
-            scale: 1,
-            autoAlpha: 1,
-            duration: 0.7,
-            ease: "expo.out",
-          })
-          .to(
-            [cards[0], cards[2]],
-            {
-              xPercent: 0,
-              rotate: 0,
-              scale: 1,
-              autoAlpha: 1,
-              duration: 0.95,
-              ease: "expo.out",
-              stagger: 0.08,
-            },
-            "-=0.45",
-          );
+        // …then dealt out: the card on top of the deck leaves first
+        gsap.to(cards, {
+          xPercent: 0,
+          x: 0,
+          y: 0,
+          skewY: 0,
+          scale: 1,
+          filter: "grayscale(0)",
+          duration: 1.1,
+          ease: "expo.out",
+          stagger: { each: 0.13, from: "end" },
+          scrollTrigger: { trigger: root, start: "top 75%", once: true },
+          onComplete: () => gsap.set(cards, { clearProps: "filter,zIndex" }),
+        });
       });
     },
     { scope: ref },
@@ -106,65 +100,53 @@ export function ServiceCards({ axes, icons, colors }: ServiceCardsProps) {
 
         return (
           <div key={axis.name} data-card className="min-w-0">
-            <GlowCard className="h-full">
-              <article className="flex h-full min-w-0 flex-col p-7">
-                {/* index + icon: hierarchy by scale, not by another box */}
-                <header className="flex items-start justify-between">
+            {/* the hover lift lives on an inner element: GSAP owns the
+                transform of [data-card] for the deal-in, and the two would
+                fight over it */}
+            <div className="h-full transition-transform duration-500 ease-out hover:-translate-y-1.5">
+              <GlowCard className="h-full">
+                <article className="flex h-full min-w-0 flex-col p-7">
+                  {/* index + icon: hierarchy by scale, not by another box */}
+                  <header className="flex items-start justify-between">
+                    <span
+                      aria-hidden="true"
+                      className="text-[3.25rem] font-bold leading-[0.8] tracking-[-0.04em]"
+                      style={{ color: `${color}2e` }}
+                    >
+                      {index}
+                    </span>
+                    <span
+                      className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                      style={{ backgroundColor: `${color}1f`, color }}
+                    >
+                      <Icon className="h-5 w-5" strokeWidth={1.7} />
+                    </span>
+                  </header>
+
+                  <h3 className="text-h3 mt-6 font-bold text-ink0">{axis.name}</h3>
+                  <p className="mt-2 text-[0.95rem] font-semibold text-ink1">
+                    {axis.tagline}
+                  </p>
+
                   <span
                     aria-hidden="true"
-                    className="text-[3.25rem] font-bold leading-[0.8] tracking-[-0.04em]"
-                    style={{ color: `${color}2e` }}
-                  >
-                    {index}
-                  </span>
-                  <span
-                    className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                    style={{ backgroundColor: `${color}1f`, color }}
-                  >
-                    <Icon className="h-5 w-5" strokeWidth={1.7} />
-                  </span>
-                </header>
+                    className="mt-5 block h-px w-full bg-line-dark"
+                  />
 
-                <h3 className="text-h3 mt-6 font-bold text-ink0">{axis.name}</h3>
-                <p className="mt-2 text-[0.95rem] font-semibold text-ink1">
-                  {axis.tagline}
-                </p>
+                  <p className="mt-5 text-[0.875rem] leading-relaxed text-ink2">
+                    {axis.body}
+                  </p>
 
-                <span
-                  aria-hidden="true"
-                  className="mt-5 block h-px w-full bg-line-dark"
-                />
-
-                <p className="mt-5 text-[0.875rem] leading-relaxed text-ink2">
-                  {axis.body}
-                </p>
-
-                {/* deliverables as a dotted index, not another row of pills */}
-                <ul className="mt-5 grid grid-cols-2 gap-x-4 gap-y-1.5">
-                  {axis.subs.map((sub) => (
-                    <li
-                      key={sub}
-                      className="flex items-center gap-2 text-[0.8rem] text-ink1"
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="h-1 w-1 shrink-0 rounded-full"
-                        style={{ backgroundColor: color }}
-                      />
-                      <span className="min-w-0 truncate">{sub}</span>
-                    </li>
-                  ))}
-                </ul>
-
-                {/* the animated proof, pinned to the bottom so the copy above
-                    stays aligned across the row */}
-                <div className="mt-auto min-w-0 pt-7">
-                  <div className="min-w-0 rounded-xl border border-line-dark bg-paper0 p-3">
-                    {CARD_SCENES[i]}
+                  {/* the animated proof, pinned to the bottom so the copy above
+                      stays aligned across the row */}
+                  <div className="mt-auto min-w-0 pt-7">
+                    <div className="min-w-0 rounded-xl border border-line-dark bg-paper0 p-3">
+                      {CARD_SCENES[i]}
+                    </div>
                   </div>
-                </div>
-              </article>
-            </GlowCard>
+                </article>
+              </GlowCard>
+            </div>
           </div>
         );
       })}

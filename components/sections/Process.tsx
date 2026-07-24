@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import {
   Check,
@@ -15,6 +15,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionLabel } from "@/components/ui/SectionLabel";
+import { Timeline, type TimelineStatus } from "@/components/ui/Timeline";
 import { useLenis } from "@/components/providers/SmoothScroll";
 import { gsap, ScrollTrigger } from "@/lib/gsap";
 import { useLocale } from "@/lib/i18n";
@@ -38,8 +39,8 @@ const ICONS: readonly LucideIcon[] = [
 ];
 
 /* a cool-to-warm ramp across the six phases — echoes the services' per-pillar
-   colour so the whole page reads as one system. Applied to each phase's icon
-   chip, number and rail node; the rail fill blends the full ramp. */
+   colour so the whole page reads as one system. Each phase's node, connector
+   and numeral take its own hue as the reader arrives. */
 const PHASE_COLORS = [
   "#523eed", // violet
   "#3f6fe0", // blue
@@ -161,15 +162,19 @@ const COPY = {
 } as const;
 
 /**
- * The method as a timeline: a rail that fills as you scroll, nodes that
- * light up when their phase arrives, and a card per phase carrying what you
- * actually receive. Phase 02 is the quote — the section hands off straight
- * into the quote builder below. Reduced motion gets the finished state.
+ * The method as a timeline (components/ui/Timeline): a rail whose segments
+ * fill in each phase's colour as the reader travels down it — the phase at
+ * reading height is `active`, everything above it `completed`. Phase 02 is the
+ * quote, so it hands off straight into the quote builder below.
+ *
+ * `reached` starts past the end, which is the finished state: reduced motion
+ * and no-JS get the whole rail lit. The motion branch resets it before paint.
  */
 export function Process() {
   const t = COPY[useLocale()];
   const { scrollTo } = useLenis();
   const ref = useRef<HTMLDivElement>(null);
+  const [reached, setReached] = useState(t.phases.length);
 
   useGSAP(
     () => {
@@ -178,54 +183,74 @@ export function Process() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const fill = root.querySelector<HTMLElement>("[data-rail-fill]");
-        const list = root.querySelector<HTMLElement>("[data-rail-list]");
-        if (fill && list) {
-          gsap.fromTo(
-            fill,
-            { scaleY: 0 },
-            {
-              scaleY: 1,
-              ease: "none",
-              scrollTrigger: {
-                trigger: list,
-                start: "top 62%",
-                end: "bottom 78%",
-                scrub: 0.4,
-              },
-            },
-          );
-        }
+        setReached(-1);
 
-        // each node ignites in its own phase colour as it reaches reading height
-        root.querySelectorAll<HTMLElement>("[data-node]").forEach((node) => {
-          const phase = node.closest("li");
-          if (!phase) return;
-          const color = node.dataset.color ?? "var(--color-accent)";
+        const items = Array.from(root.querySelectorAll<HTMLElement>("ol > li"));
+        const triggers = items.map((item, i) =>
           ScrollTrigger.create({
-            trigger: phase,
+            trigger: item,
             start: "top 72%",
-            onEnter: () =>
-              gsap.to(node, {
-                backgroundColor: color,
-                borderColor: color,
-                scale: 1.15,
-                duration: 0.4,
-                ease: "back.out(2)",
-              }),
-            onLeaveBack: () =>
-              gsap.to(node, {
-                backgroundColor: "var(--color-paper1)",
-                borderColor: "var(--color-line-dark-strong)",
-                scale: 1,
-                duration: 0.3,
-              }),
-          });
-        });
+            onEnter: () => setReached((r) => Math.max(r, i)),
+            onLeaveBack: () => setReached((r) => Math.min(r, i - 1)),
+          }),
+        );
+
+        return () => triggers.forEach((trigger) => trigger.kill());
       });
     },
     { scope: ref },
   );
+
+  const steps = t.phases.map((phase, i) => {
+    const Icon = ICONS[i];
+    const status: TimelineStatus =
+      i < reached ? "completed" : i === reached ? "active" : "pending";
+
+    return {
+      id: phase.name,
+      title: phase.name,
+      description: phase.detail,
+      meta: phase.when,
+      color: PHASE_COLORS[i],
+      status,
+      icon: <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />,
+      content: (
+        <>
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-dark pt-4">
+            <span className="annotation">{t.delivers}</span>
+            {phase.deliverables.map((d) => (
+              <span
+                key={d}
+                className="inline-flex items-center gap-1.5 text-[0.8rem] text-ink1"
+              >
+                <Check
+                  className="h-3.5 w-3.5"
+                  style={{ color: PHASE_COLORS[i] }}
+                  strokeWidth={2.4}
+                  aria-hidden="true"
+                />
+                {d}
+              </span>
+            ))}
+          </div>
+
+          {i === 1 ? (
+            <a
+              href="#quote"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("#quote", -80);
+              }}
+              className="mt-5 inline-flex cursor-pointer items-center gap-2 text-[0.85rem] font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition-colors duration-200 hover:decoration-accent"
+            >
+              {t.quoteLink}
+              <span aria-hidden="true">→</span>
+            </a>
+          ) : null}
+        </>
+      ),
+    };
+  });
 
   return (
     <section id="process" data-surface="light" className="section bg-paper1">
@@ -240,95 +265,7 @@ export function Process() {
           </p>
         </Reveal>
 
-        <ol data-rail-list className="relative mt-16 text-left">
-          {/* the rail: a dim spine with an accent fill that tracks scroll */}
-          <div
-            aria-hidden="true"
-            className="absolute bottom-4 left-[7px] top-3 w-px bg-line-dark-strong"
-          />
-          <div
-            aria-hidden="true"
-            data-rail-fill
-            className="absolute bottom-4 left-[7px] top-3 w-px origin-top"
-            style={{
-              background: `linear-gradient(to bottom, ${PHASE_COLORS.join(", ")})`,
-            }}
-          />
-
-          {t.phases.map((phase, i) => {
-            const Icon = ICONS[i];
-            const color = PHASE_COLORS[i];
-            return (
-              <li key={phase.name} className="relative pb-10 pl-10 last:pb-0 sm:pl-14">
-                <span
-                  aria-hidden="true"
-                  data-node
-                  data-color={color}
-                  className="absolute left-0 top-2.5 h-[15px] w-[15px] rounded-full border-2 border-line-dark-strong bg-paper1"
-                />
-
-                <Reveal>
-                  <div
-                    data-reveal
-                    className="rounded-2xl border border-line-dark bg-paper2 p-6 shadow-[0_20px_50px_-38px_rgba(12,12,18,0.6)] sm:p-7"
-                  >
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <span
-                        className="inline-flex h-9 w-9 items-center justify-center rounded-lg"
-                        style={{ backgroundColor: `${color}1f`, color }}
-                      >
-                        <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />
-                      </span>
-                      <span
-                        className="annotation"
-                        style={{ color }}
-                      >{`0${i + 1}`}</span>
-                      <h3 className="text-lg font-bold text-ink0">{phase.name}</h3>
-                      <span className="ml-auto rounded-full border border-line-dark bg-paper0 px-3 py-1 text-[0.6875rem] tracking-[0.08em] text-ink2">
-                        {phase.when}
-                      </span>
-                    </div>
-
-                    <p className="mt-4 max-w-2xl text-[0.9rem] leading-relaxed text-ink1">
-                      {phase.detail}
-                    </p>
-
-                    <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-dark pt-4">
-                      <span className="annotation">{t.delivers}</span>
-                      {phase.deliverables.map((d) => (
-                        <span
-                          key={d}
-                          className="inline-flex items-center gap-1.5 text-[0.8rem] text-ink1"
-                        >
-                          <Check
-                            className="h-3.5 w-3.5 text-accent"
-                            strokeWidth={2.4}
-                            aria-hidden="true"
-                          />
-                          {d}
-                        </span>
-                      ))}
-                    </div>
-
-                    {i === 1 ? (
-                      <a
-                        href="#quote"
-                        onClick={(e) => {
-                          e.preventDefault();
-                          scrollTo("#quote", -80);
-                        }}
-                        className="mt-5 inline-flex cursor-pointer items-center gap-2 text-[0.85rem] font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition-colors duration-200 hover:decoration-accent"
-                      >
-                        {t.quoteLink}
-                        <span aria-hidden="true">→</span>
-                      </a>
-                    ) : null}
-                  </div>
-                </Reveal>
-              </li>
-            );
-          })}
-        </ol>
+        <Timeline steps={steps} numbered className="mt-16" />
 
         <Reveal className="mt-14 flex flex-wrap items-center gap-6 max-sm:justify-center">
           <Button
