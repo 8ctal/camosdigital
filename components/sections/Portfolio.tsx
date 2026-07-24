@@ -202,12 +202,6 @@ export function Portfolio() {
             {TYPE_LABEL[item.type][locale]}
           </span>
         </span>
-        <span
-          aria-hidden="true"
-          className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white/15 text-sm text-white opacity-0 transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100"
-        >
-          ↗
-        </span>
       </span>
     </button>
   );

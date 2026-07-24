@@ -41,6 +41,62 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "weekly",
       priority: 0.7,
     },
+    // standalone service/portfolio/quote pages — the real URLs Google can
+    // surface under the brand (hash anchors on the home page can't be sitelinks)
+    {
+      url: `${SITE_URL}/servicios/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.9,
+      alternates: {
+        languages: {
+          es: `${SITE_URL}/servicios/`,
+          en: `${SITE_URL}/en/services/`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/en/services/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.8,
+    },
+    {
+      url: `${SITE_URL}/portafolio/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          es: `${SITE_URL}/portafolio/`,
+          en: `${SITE_URL}/en/work/`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/en/work/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
+    {
+      url: `${SITE_URL}/cotizacion/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      alternates: {
+        languages: {
+          es: `${SITE_URL}/cotizacion/`,
+          en: `${SITE_URL}/en/quote/`,
+        },
+      },
+    },
+    {
+      url: `${SITE_URL}/en/quote/`,
+      lastModified: lastPost,
+      changeFrequency: "monthly",
+      priority: 0.7,
+    },
   ];
 
   for (const post of posts) {

@@ -45,7 +45,7 @@ export function BlogArticlePage({
             href={basePath}
             className="annotation inline-flex items-center gap-1.5 text-ink1 transition-colors duration-200 hover:text-ink0"
           >
-            ← {backLabel}
+            {backLabel}
           </a>
 
           <p className="annotation mt-8">

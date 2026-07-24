@@ -52,7 +52,7 @@ export function BlogChrome({
             href={home}
             className="text-[0.8rem] tracking-[0.06em] text-ink1 transition-colors duration-200 hover:text-ink0"
           >
-            ← {t.back}
+            {t.back}
           </a>
         </div>
       </header>

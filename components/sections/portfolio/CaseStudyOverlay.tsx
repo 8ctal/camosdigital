@@ -247,7 +247,6 @@ export function CaseStudyOverlay({
             onClick={onPrev}
             className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line-dark px-4 text-[0.8rem] text-ink1 transition-colors duration-200 hover:border-accent hover:text-ink0"
           >
-            <span aria-hidden="true">←</span>
             {t.prev}
           </button>
           <button

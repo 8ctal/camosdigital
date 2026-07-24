@@ -437,7 +437,7 @@ export function Quote() {
               rel="noopener noreferrer"
               className="mt-6 inline-block text-[0.85rem] text-ink2 underline decoration-line-dark-strong underline-offset-4 transition-colors duration-200 hover:text-ink0 hover:decoration-accent"
             >
-              {t.prefer} ↗
+              {t.prefer}
             </a>
           </div>
         </div>

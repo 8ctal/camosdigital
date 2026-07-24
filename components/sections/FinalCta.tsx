@@ -118,7 +118,7 @@ export function FinalCta() {
               rel="noopener noreferrer"
               className="text-sm text-txt1 underline decoration-line underline-offset-4 transition-colors duration-200 hover:text-txt0 hover:decoration-accent2"
             >
-              {t.open} ↗
+              {t.open}
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}

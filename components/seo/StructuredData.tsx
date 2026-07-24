@@ -16,20 +16,20 @@ import {
 
 const NAV = {
   es: [
-    { name: "Servicios", path: "/#services" },
-    { name: "Portafolio", path: "/#work" },
-    { name: "Testimonios", path: "/#testimonials" },
+    { name: "Servicios", path: "/servicios/" },
+    { name: "Portafolio", path: "/portafolio/" },
+    { name: "Cotización", path: "/cotizacion/" },
     { name: "Proceso", path: "/#process" },
-    { name: "Cotización", path: "/#quote" },
+    { name: "Testimonios", path: "/#testimonials" },
     { name: "Notas", path: "/blog/" },
     { name: "Contacto", path: "/#contact" },
   ],
   en: [
-    { name: "Services", path: "/en/#services" },
-    { name: "Work", path: "/en/#work" },
-    { name: "Testimonials", path: "/en/#testimonials" },
+    { name: "Services", path: "/en/services/" },
+    { name: "Work", path: "/en/work/" },
+    { name: "Quote", path: "/en/quote/" },
     { name: "Process", path: "/en/#process" },
-    { name: "Quote", path: "/en/#quote" },
+    { name: "Testimonials", path: "/en/#testimonials" },
     { name: "Notes", path: "/en/blog/" },
     { name: "Contact", path: "/en/#contact" },
   ],
