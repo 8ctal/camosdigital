@@ -73,7 +73,6 @@ export function BlogChrome({
               className="btn-glow inline-flex h-11 items-center gap-2 rounded-full bg-accent px-6 text-[0.85rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
             >
               {t.book}
-              <span aria-hidden="true">→</span>
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}

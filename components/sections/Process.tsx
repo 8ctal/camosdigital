@@ -3,7 +3,6 @@
 import { useRef, useState } from "react";
 import { useGSAP } from "@gsap/react";
 import {
-  Check,
   Compass,
   FileText,
   PenTool,
@@ -25,8 +24,6 @@ type Phase = {
   when: string;
   name: string;
   detail: string;
-  /** what lands in your hands at the end of the phase */
-  deliverables: readonly string[];
 };
 
 const ICONS: readonly LucideIcon[] = [
@@ -55,108 +52,94 @@ const COPY = {
     label: "proceso",
     heading: "Seis fases. Sabes siempre en cuál estamos.",
     body: "Cada fase termina con algo en tus manos — no con una promesa. Este es el camino completo, desde la primera llamada hasta el mes doce.",
-    delivers: "entregables",
     phases: [
       {
         when: "día 1",
         name: "Descubrimiento",
         detail:
           "Una llamada de 30 minutos: tu negocio, tus clientes, tus números y qué está frenando el crecimiento.",
-        deliverables: ["diagnóstico", "objetivos", "alcance inicial"],
       },
       {
         when: "48 horas",
         name: "Propuesta y cotización",
         detail:
           "Te enviamos alcance cerrado, precio fijo y cronograma. Sin letra pequeña ni horas sorpresa.",
-        deliverables: ["propuesta", "cotización", "cronograma"],
       },
       {
         when: "semanas 1–2",
         name: "Estrategia y diseño",
         detail:
           "Definimos arquitectura, mensaje y dirección visual. Ves el diseño antes de que exista una línea de código.",
-        deliverables: ["mapa del sitio", "diseño de pantallas", "sistema visual"],
       },
       {
         when: "semanas 2–5",
         name: "Construcción",
         detail:
           "Desarrollo en ciclos cortos con un enlace de pruebas siempre activo. Cada semana ves avance real.",
-        deliverables: ["entorno de pruebas", "demo semanal", "código propio"],
       },
       {
         when: "semana 6",
         name: "Lanzamiento",
         detail:
           "QA, velocidad, SEO técnico y analítica antes de salir. Te entregamos accesos y te enseñamos a usarlo.",
-        deliverables: ["sitio en producción", "analítica", "capacitación"],
       },
       {
         when: "cada mes",
         name: "Crecimiento",
         detail:
           "El sistema aprende: datos, experimentos, contenido y automatizaciones que mejoran los números mes a mes.",
-        deliverables: ["reporte mensual", "experimentos", "mejoras continuas"],
       },
     ] as readonly Phase[],
     quoteLink: "pedir mi cotización",
     annotation:
-      "// tiempos típicos de un proyecto web; el alcance real se fija en la propuesta",
+      "tiempos típicos de un proyecto web; el alcance real se fija en la propuesta",
     cta: "agendar llamada de 30 min",
   },
   en: {
     label: "process",
     heading: "Six phases. You always know which one we're in.",
     body: "Every phase ends with something in your hands — not with a promise. This is the whole path, from the first call to month twelve.",
-    delivers: "deliverables",
     phases: [
       {
         when: "day 1",
         name: "Discovery",
         detail:
           "A 30-minute call: your business, your customers, your numbers and what is holding growth back.",
-        deliverables: ["diagnosis", "goals", "initial scope"],
       },
       {
         when: "48 hours",
         name: "Proposal and quote",
         detail:
           "You get closed scope, a fixed price and a schedule. No fine print, no surprise hours.",
-        deliverables: ["proposal", "quote", "schedule"],
       },
       {
         when: "weeks 1–2",
         name: "Strategy and design",
         detail:
           "We settle architecture, message and visual direction. You see the design before a single line of code exists.",
-        deliverables: ["sitemap", "screen design", "visual system"],
       },
       {
         when: "weeks 2–5",
         name: "Build",
         detail:
           "Development in short cycles with a staging link always live. Every week you see real progress.",
-        deliverables: ["staging environment", "weekly demo", "code you own"],
       },
       {
         when: "week 6",
         name: "Launch",
         detail:
           "QA, speed, technical SEO and analytics before going out. You get the keys and the training to use them.",
-        deliverables: ["production site", "analytics", "training"],
       },
       {
         when: "every month",
         name: "Growth",
         detail:
           "The system learns: data, experiments, content and automations that move the numbers month after month.",
-        deliverables: ["monthly report", "experiments", "continuous improvement"],
       },
     ] as readonly Phase[],
     quoteLink: "request my quote",
     annotation:
-      "// typical timings for a web project; real scope is fixed in the proposal",
+      "typical timings for a web project; real scope is fixed in the proposal",
     cta: "book a 30-min call",
   },
 } as const;
@@ -214,48 +197,27 @@ export function Process() {
       color: PHASE_COLORS[i],
       status,
       icon: <Icon className="h-[18px] w-[18px]" strokeWidth={1.8} />,
-      content: (
-        <>
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-line-dark pt-4">
-            <span className="annotation">{t.delivers}</span>
-            {phase.deliverables.map((d) => (
-              <span
-                key={d}
-                className="inline-flex items-center gap-1.5 text-[0.8rem] text-ink1"
-              >
-                <Check
-                  className="h-3.5 w-3.5"
-                  style={{ color: PHASE_COLORS[i] }}
-                  strokeWidth={2.4}
-                  aria-hidden="true"
-                />
-                {d}
-              </span>
-            ))}
-          </div>
-
-          {i === 1 ? (
-            <a
-              href="#quote"
-              onClick={(e) => {
-                e.preventDefault();
-                scrollTo("#quote", -80);
-              }}
-              className="mt-5 inline-flex cursor-pointer items-center gap-2 text-[0.85rem] font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition-colors duration-200 hover:decoration-accent"
-            >
-              {t.quoteLink}
-              <span aria-hidden="true">→</span>
-            </a>
-          ) : null}
-        </>
-      ),
+      // phase 02 is the quote — hand straight off to the builder below
+      content:
+        i === 1 ? (
+          <a
+            href="#quote"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("#quote", -80);
+            }}
+            className="mt-4 inline-flex cursor-pointer items-center text-[0.85rem] font-semibold text-accent underline decoration-accent/30 underline-offset-4 transition-colors duration-200 hover:decoration-accent"
+          >
+            {t.quoteLink}
+          </a>
+        ) : null,
     };
   });
 
   return (
     <section id="process" data-surface="light" className="section bg-paper1">
       <div className="section-inner" ref={ref}>
-        <Reveal className="max-w-3xl max-sm:mx-auto max-sm:text-center">
+        <Reveal className="max-w-3xl max-sm:mx-auto max-sm:text-center lg:mx-auto lg:text-center">
           <SectionLabel>{t.label}</SectionLabel>
           <h2 data-reveal className="text-h2 mt-6 font-bold text-ink0">
             {t.heading}
@@ -267,7 +229,7 @@ export function Process() {
 
         <Timeline steps={steps} numbered className="mt-16" />
 
-        <Reveal className="mt-14 flex flex-wrap items-center gap-6 max-sm:justify-center">
+        <Reveal className="mt-14 flex flex-wrap items-center gap-6 max-sm:justify-center lg:justify-center">
           <Button
             data-reveal
             variant="solid"
@@ -276,7 +238,6 @@ export function Process() {
             rel="noopener noreferrer"
           >
             {t.cta}
-            <span aria-hidden="true">→</span>
           </Button>
           <p data-reveal className="annotation max-w-sm">
             {t.annotation}

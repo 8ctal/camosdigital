@@ -26,7 +26,7 @@ const COPY = {
     highlights: "qué construimos",
     stack: "stack",
     disclaimer:
-      "// pieza de portafolio — marca de demostración creada por CAMOS, no es un cliente real",
+      "pieza de portafolio — marca de demostración creada por CAMOS, no es un cliente real",
     quote: "quiero algo así",
     book: "agendar llamada",
     prev: "anterior",
@@ -40,7 +40,7 @@ const COPY = {
     highlights: "what we built",
     stack: "stack",
     disclaimer:
-      "// portfolio piece — demo brand created by CAMOS, not a real client",
+      "portfolio piece — demo brand created by CAMOS, not a real client",
     quote: "I want something like this",
     book: "book a call",
     prev: "previous",
@@ -256,7 +256,6 @@ export function CaseStudyOverlay({
             className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-line-dark px-4 text-[0.8rem] text-ink1 transition-colors duration-200 hover:border-accent hover:text-ink0"
           >
             {t.next}
-            <span aria-hidden="true">→</span>
           </button>
 
           <div className="ml-auto flex flex-wrap items-center gap-3">
@@ -280,7 +279,6 @@ export function CaseStudyOverlay({
               className="inline-flex h-10 items-center gap-2 rounded-full bg-accent px-5 text-[0.8rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
             >
               {t.quote}
-              <span aria-hidden="true">→</span>
             </a>
           </div>
         </footer>

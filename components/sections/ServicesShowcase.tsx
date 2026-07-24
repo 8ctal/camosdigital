@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Code2, Megaphone, Palette, type LucideIcon } from "lucide-react";
 import { useFleeWaypoint } from "@/components/flee/FleeProvider";
 import { Reveal } from "@/components/ui/Reveal";
@@ -9,9 +9,6 @@ import { useLenis } from "@/components/providers/SmoothScroll";
 import { useLocale } from "@/lib/i18n";
 import { useLiteMode } from "@/lib/lite";
 import { ServiceCards } from "./services/ServiceCards";
-import { SceneBrand } from "./services/scenes/SceneBrand";
-import { SceneGeo } from "./services/scenes/SceneGeo";
-import { SceneSeo } from "./services/scenes/SceneSeo";
 
 /* No keyword list here on purpose: a row of chips under each heading is the
    tell of a generated page, and every one of those words is already said in
@@ -27,14 +24,13 @@ const ICONS: readonly LucideIcon[] = [Palette, Code2, Megaphone];
    rides the icon chip and the progress rail so each axis reads distinctly
    as the stage rotates; all real text stays ink for contrast. */
 const AXIS_COLORS = ["#523eed", "#0ea5b7", "#ec6a3c"] as const;
-/* Scenes by axis. The AI-chat scene rides the software axis (it now sells
-   chatbots) and the Google-#1 scene rides the growth axis (SEO/GEO) — the
-   two animations the owner asked to bring back. */
-const SCENES: readonly ReactNode[] = [
-  <SceneBrand key="brand" />,
-  <SceneGeo key="geo" />,
-  <SceneSeo key="seo" />,
-];
+/* One illustration per pillar — brand board, chat product, search climb —
+   optimised in scripts/make-service-images.mjs. */
+const IMAGES = [
+  "/services/brand.webp",
+  "/services/software.webp",
+  "/services/growth.webp",
+] as const;
 
 const COPY = {
   es: {
@@ -58,7 +54,7 @@ const COPY = {
         body: "SEO y GEO para aparecer en Google y en las IA, campañas en Meta y automatización con datos que mejora los números mes a mes.",
       },
     ] as readonly Axis[],
-    annotation: "// las animaciones rotan solas — toca un frente para fijarlo",
+    annotation: "los frentes rotan solos — toca uno para fijarlo",
   },
   en: {
     label: "services",
@@ -81,7 +77,7 @@ const COPY = {
         body: "SEO and GEO to show up on Google and inside AI answers, Meta campaigns and data automation that moves the numbers month over month.",
       },
     ] as readonly Axis[],
-    annotation: "// the animations rotate on their own — tap a front to pin it",
+    annotation: "the fronts rotate on their own — tap one to pin it",
   },
 } as const;
 
@@ -89,13 +85,11 @@ const AUTO_MS = 7000;
 
 /**
  * The whole offer in one section: three axes — brand, software, growth —
- * sharing a single body-height footprint while the animated scene on the
- * right rotates between them. One axis is expanded at a time on the left,
- * with a progress rail that hands off to the next; tapping pins it. All
- * three scenes stay mounted (so each fires its scroll-reveal exactly once as
- * the section enters), overlaid in one grid cell and cross-faded. Auto-
- * rotation runs only on screen, in a visible tab, outside reduced motion and
- * lite mode.
+ * sharing a single body-height footprint while the illustration on the right
+ * rotates between them. One axis is expanded at a time on the left, with a
+ * progress rail that hands off to the next; tapping pins it. All three
+ * illustrations sit in one grid cell, cross-faded. Auto-rotation runs only on
+ * screen, in a visible tab, outside reduced motion and lite mode.
  */
 export function ServicesShowcase() {
   const locale = useLocale();
@@ -260,21 +254,28 @@ export function ServicesShowcase() {
             })}
           </ul>
 
-          {/* grid-cols-[minmax(0,1fr)]: an implicit grid track sizes to the
-              scene's min-content and would push ~20px past a 390px screen —
-              cap the column (and each item) at the container instead */}
+          {/* the illustrations stack in one grid cell and cross-fade; capped
+              at the container so nothing pushes past a 390px screen */}
           <div className="relative mt-10 grid grid-cols-[minmax(0,1fr)]">
-            {SCENES.map((scene, i) => {
+            {IMAGES.map((src, i) => {
               const isActive = i === active;
               return (
                 <div
-                  key={i}
+                  key={src}
                   aria-hidden={!isActive}
                   className={`col-start-1 row-start-1 mx-auto w-full min-w-0 max-w-[27rem] transition-opacity duration-500 ${
                     isActive ? "opacity-100" : "pointer-events-none opacity-0"
                   }`}
                 >
-                  {scene}
+                  <img
+                    src={src}
+                    alt={`${t.axes[i].name} — CAMOS Digital`}
+                    width={1040}
+                    height={1040}
+                    loading="lazy"
+                    decoding="async"
+                    className="block w-full rounded-2xl border border-line-dark"
+                  />
                 </div>
               );
             })}
@@ -295,10 +296,9 @@ export function ServicesShowcase() {
               e.preventDefault();
               scrollTo("#quote", -80);
             }}
-            className="btn-glow inline-flex h-11 cursor-pointer items-center gap-2 rounded-full bg-accent px-6 text-[0.85rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
+            className="btn-glow inline-flex h-11 cursor-pointer items-center rounded-full bg-accent px-6 text-[0.85rem] font-semibold text-white transition-colors duration-200 hover:bg-accent2"
           >
             {locale === "es" ? "cotizar mi proyecto" : "get a quote"}
-            <span aria-hidden="true">→</span>
           </a>
         </div>
       </Reveal>

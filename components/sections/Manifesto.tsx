@@ -65,8 +65,8 @@ const LINES_BY_LOCALE: Record<Locale, readonly (readonly ManifestoWord[])[]> = {
 };
 
 const ANNOTATION_BY_LOCALE: Record<Locale, string> = {
-  es: "// tesis",
-  en: "// thesis",
+  es: "tesis",
+  en: "thesis",
 };
 
 /**

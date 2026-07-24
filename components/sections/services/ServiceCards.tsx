@@ -1,13 +1,10 @@
 "use client";
 
-import { useRef, type ReactNode } from "react";
+import { useRef } from "react";
 import { useGSAP } from "@gsap/react";
 import type { LucideIcon } from "lucide-react";
 import { gsap } from "@/lib/gsap";
 import { GlowCard } from "@/components/ui/GlowCard";
-import { SceneBrand } from "./scenes/SceneBrand";
-import { SceneGeo } from "./scenes/SceneGeo";
-import { SceneSeo } from "./scenes/SceneSeo";
 
 type Axis = {
   name: string;
@@ -21,11 +18,13 @@ type ServiceCardsProps = {
   colors: readonly string[];
 };
 
-const CARD_SCENES: readonly ReactNode[] = [
-  <SceneBrand key="brand" />,
-  <SceneGeo key="geo" />,
-  <SceneSeo key="seo" />,
-];
+/* one illustration per pillar (optimised in scripts/make-service-images.mjs) —
+   these replaced the animated scenes as each card's proof visual. */
+const IMAGES = [
+  "/services/brand.webp",
+  "/services/software.webp",
+  "/services/growth.webp",
+] as const;
 
 /* the display_cards fan (design-ideas/display_cards.txt): the three cards
    arrive as one skewed, desaturated deck stacked over the middle column, then
@@ -137,12 +136,18 @@ export function ServiceCards({ axes, icons, colors }: ServiceCardsProps) {
                     {axis.body}
                   </p>
 
-                  {/* the animated proof, pinned to the bottom so the copy above
+                  {/* the illustration, pinned to the bottom so the copy above
                       stays aligned across the row */}
                   <div className="mt-auto min-w-0 pt-7">
-                    <div className="min-w-0 rounded-xl border border-line-dark bg-paper0 p-3">
-                      {CARD_SCENES[i]}
-                    </div>
+                    <img
+                      src={IMAGES[i]}
+                      alt={`${axis.name} — CAMOS Digital`}
+                      width={1040}
+                      height={1040}
+                      loading="lazy"
+                      decoding="async"
+                      className="block w-full rounded-xl border border-line-dark"
+                    />
                   </div>
                 </article>
               </GlowCard>

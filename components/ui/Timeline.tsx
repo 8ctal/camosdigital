@@ -1,19 +1,18 @@
 import type { ReactNode } from "react";
-import { cva, type VariantProps } from "class-variance-authority";
+import { cva } from "class-variance-authority";
 import { cn } from "@/lib/utils";
 
 /**
  * Timeline — ported from design-ideas/timeline.txt onto the project's tokens.
  *
- * What came across: the status system (pending → active → completed) driving
- * the node and the connector between steps, the icon-in-node rail, and the
- * spacing variants. What did not: the horizontal orientation and its
- * ScrollArea dependency (@radix-ui/react-scroll-area is not installed and no
- * surface asks for it) and the Date formatting — our steps carry a written
- * cadence ("día 1", "semana 6"), not timestamps.
+ * The status system (pending → active → completed) drives each node and the
+ * connector between steps; whoever owns the scroll decides which step is
+ * active. Rendered as an <ol> because the order is the meaning.
  *
- * Presentational and status-driven: whoever owns the scroll decides which step
- * is active. Rendered as an <ol> because the order is the meaning.
+ * Two layouts in one, by breakpoint: on phones the rail runs down a left spine
+ * with every step to its right; from `lg` the spine moves to the centre and
+ * each step splits — the phase title on the left of the line, its detail on the
+ * right — so the section reads across instead of filling the whole column.
  */
 
 export type TimelineStatus = "pending" | "active" | "completed";
@@ -22,37 +21,19 @@ export type TimelineStep = {
   id: string;
   title: string;
   description?: string;
-  /** short cadence label, right-aligned in the header — "48 horas" */
+  /** short cadence label — "48 horas" */
   meta?: string;
   icon?: ReactNode;
   /** accent for this step's node, connector and numeral */
   color?: string;
-  /** anything extra under the description — deliverables, a link */
+  /** anything extra under the description — a link, a note */
   content?: ReactNode;
   status?: TimelineStatus;
 };
 
-const listVariants = cva("relative text-left", {
-  variants: {
-    variant: { default: "", compact: "", spacious: "" },
-  },
-  defaultVariants: { variant: "default" },
-});
-
-const itemVariants = cva("relative flex gap-5 last:pb-0", {
-  variants: {
-    variant: {
-      default: "pb-10",
-      compact: "pb-6",
-      spacious: "pb-16",
-    },
-  },
-  defaultVariants: { variant: "default" },
-});
-
-/** the segment linking this node to the next one; it inherits this step's status */
+/* left rail on phones (centre 18px), central spine from lg (centre 50%) */
 const connectorVariants = cva(
-  "absolute left-[17px] top-10 bottom-0 w-[2px] rounded-full transition-colors duration-500",
+  "absolute left-[18px] top-9 bottom-0 w-[2px] -translate-x-1/2 rounded-full transition-colors duration-500 lg:left-1/2",
   {
     variants: {
       status: {
@@ -66,7 +47,7 @@ const connectorVariants = cva(
 );
 
 const nodeVariants = cva(
-  "relative z-10 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-400",
+  "absolute left-[18px] top-0 z-10 flex h-9 w-9 -translate-x-1/2 items-center justify-center rounded-full border-2 transition-all duration-400 lg:left-1/2",
   {
     variants: {
       status: {
@@ -79,28 +60,23 @@ const nodeVariants = cva(
   },
 );
 
-type TimelineProps = VariantProps<typeof itemVariants> & {
+type TimelineProps = {
   steps: readonly TimelineStep[];
-  /** show 01 / 02 / 03 numerals in each header */
+  /** show 01 / 02 / 03 numerals beside each title */
   numbered?: boolean;
   className?: string;
 };
 
-export function Timeline({
-  steps,
-  variant,
-  numbered = false,
-  className,
-}: TimelineProps) {
+export function Timeline({ steps, numbered = false, className }: TimelineProps) {
   return (
-    <ol className={cn(listVariants({ variant }), className)}>
+    <ol className={cn("relative text-left", className)}>
       {steps.map((step, i) => {
         const status = step.status ?? "pending";
         const color = step.color ?? "var(--color-accent)";
         const isLit = status !== "pending";
 
         return (
-          <li key={step.id} className={cn(itemVariants({ variant }))}>
+          <li key={step.id} className="relative pb-12 last:pb-0 lg:pb-16">
             {i < steps.length - 1 ? (
               <span
                 aria-hidden="true"
@@ -129,9 +105,10 @@ export function Timeline({
               {step.icon}
             </span>
 
-            <div className="min-w-0 flex-1">
-              <div className="rounded-2xl border border-line-dark bg-paper2 p-6 shadow-[0_20px_50px_-38px_rgba(12,12,18,0.6)] sm:p-7">
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+            <div className="pl-14 lg:grid lg:grid-cols-2 lg:items-start lg:gap-x-16 lg:pl-0">
+              {/* phase title — left of the spine, hugging it on desktop */}
+              <div className="lg:pr-14 lg:text-right">
+                <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 lg:justify-end">
                   {numbered ? (
                     <span
                       aria-hidden="true"
@@ -141,21 +118,25 @@ export function Timeline({
                       {`0${i + 1}`}
                     </span>
                   ) : null}
-                  <h3 className="text-lg font-bold text-ink0">{step.title}</h3>
-                  {step.meta ? (
-                    <span className="ml-auto rounded-full border border-line-dark bg-paper0 px-3 py-1 text-[0.6875rem] tracking-[0.08em] text-ink2">
-                      {step.meta}
-                    </span>
-                  ) : null}
+                  <h3 className="text-h3 font-bold text-ink0">{step.title}</h3>
                 </div>
-
-                {step.description ? (
-                  <p className="mt-4 max-w-2xl text-[0.9rem] leading-relaxed text-ink1">
-                    {step.description}
-                  </p>
+                {step.meta ? (
+                  <span className="mt-3 inline-block rounded-full border border-line-dark bg-paper0 px-3 py-1 text-[0.6875rem] tracking-[0.08em] text-ink2">
+                    {step.meta}
+                  </span>
                 ) : null}
+              </div>
 
-                {step.content}
+              {/* detail — right of the spine */}
+              <div className="mt-3 lg:mt-0 lg:pl-14">
+                <div className="rounded-2xl border border-line-dark bg-paper2 p-6 shadow-[0_20px_50px_-38px_rgba(12,12,18,0.6)] sm:p-7">
+                  {step.description ? (
+                    <p className="text-[0.9rem] leading-relaxed text-ink1">
+                      {step.description}
+                    </p>
+                  ) : null}
+                  {step.content}
+                </div>
               </div>
             </div>
           </li>

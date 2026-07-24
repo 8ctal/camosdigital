@@ -20,7 +20,7 @@ const COPY = {
     open: "Pregúntale a Flee",
     short: "Flee",
     title: "Flee",
-    subtitle: "// asistente — en pruebas",
+    subtitle: "asistente — en pruebas",
     close: "cerrar el chat",
     greeting:
       "Hola, soy Flee. Puedo contarte qué hacemos, cómo trabajamos y cómo contactarnos. ¿Qué necesitas saber?",
@@ -35,7 +35,7 @@ const COPY = {
     thinking: "pensando…",
     error: `Se me cayó la señal. Escríbenos a ${CONTACT_EMAIL} y te respondemos igual.`,
     ctaLabel: { calendly: "agendar llamada", email: "escribir al equipo", quote: "armar cotización" },
-    disclaimer: "// respondo con información del sitio; lo demás lo ve un humano",
+    disclaimer: "respondo con información del sitio; lo demás lo ve un humano",
     dismissBubble: "cerrar mensaje",
     bubbles: [
       "¿Buscas algo? Puedo ayudarte.",
@@ -47,7 +47,7 @@ const COPY = {
     open: "Ask Flee",
     short: "Flee",
     title: "Flee",
-    subtitle: "// assistant — in testing",
+    subtitle: "assistant — in testing",
     close: "close chat",
     greeting:
       "Hi, I'm Flee. I can tell you what we do, how we work and how to reach us. What do you need?",
@@ -62,7 +62,7 @@ const COPY = {
     thinking: "thinking…",
     error: `I lost the signal. Write to ${CONTACT_EMAIL} and we'll answer anyway.`,
     ctaLabel: { calendly: "book a call", email: "write to the team", quote: "build a quote" },
-    disclaimer: "// I answer from this site's information; anything else goes to a human",
+    disclaimer: "I answer from this site's information; anything else goes to a human",
     dismissBubble: "dismiss message",
     bubbles: [
       "Looking for something? I can help.",
@@ -308,7 +308,6 @@ export function FleeAssistant() {
                     className="mt-2 inline-flex cursor-pointer items-center gap-2 rounded-full border border-line-strong px-3.5 py-1.5 text-[0.75rem] text-txt1 transition-colors duration-200 hover:border-[rgba(129,137,254,0.45)] hover:bg-hover-accent hover:text-txt0"
                   >
                     {t.ctaLabel[cta.type]}
-                    <span aria-hidden="true">→</span>
                   </button>
                 ) : null}
               </div>

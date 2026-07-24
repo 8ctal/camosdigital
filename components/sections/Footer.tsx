@@ -23,7 +23,7 @@ const COPY = {
     ],
     writeUs: "escríbenos",
     copyright: "© 2026 camos digital — bogotá · global",
-    signOff: "// fin de la transmisión",
+    signOff: "fin de la transmisión",
   },
   en: {
     tagline: "An AI-first digital studio. We build systems that learn.",
@@ -42,7 +42,7 @@ const COPY = {
     ],
     writeUs: "write to us",
     copyright: "© 2026 camos digital — bogotá · worldwide",
-    signOff: "// end of transmission",
+    signOff: "end of transmission",
   },
 } as const;
 

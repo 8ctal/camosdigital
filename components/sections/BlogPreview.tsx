@@ -50,7 +50,6 @@ export function BlogPreview() {
             className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line-dark px-5 text-[0.85rem] text-ink1 transition-colors duration-200 hover:border-accent hover:text-ink0 max-sm:mx-auto"
           >
             {t.all}
-            <span aria-hidden="true">→</span>
           </a>
         </Reveal>
 

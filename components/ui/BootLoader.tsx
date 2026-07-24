@@ -36,7 +36,7 @@ const COPY = {
       "abriendo la cámara",
     ],
     ready: "umbral listo",
-    bootAnnotation: "// secuencia de arranque",
+    bootAnnotation: "secuencia de arranque",
   },
   en: {
     eyebrowRest: "digital — ai-first studio",
@@ -47,7 +47,7 @@ const COPY = {
       "opening chamber",
     ],
     ready: "threshold ready",
-    bootAnnotation: "// boot sequence",
+    bootAnnotation: "boot sequence",
   },
 } as const;
 

@@ -19,8 +19,8 @@ const COPY = {
     heading: "Hablemos de tu negocio.",
     sub: "Agenda 30 minutos. Cuéntanos dónde está atascado tu negocio y te mostramos qué haría un sistema de inteligencia digital al respecto.",
     open: "abrir en calendly",
-    response: "// respuesta en menos de 24 horas",
-    loading: "// cargando calendario…",
+    response: "respuesta en menos de 24 horas",
+    loading: "cargando calendario…",
     iframeTitle: "Calendario para agendar una llamada de 30 minutos",
   },
   en: {
@@ -28,8 +28,8 @@ const COPY = {
     heading: "Let's talk about your business.",
     sub: "Book 30 minutes. Tell us where your business is stuck and we'll show you what a digital-intelligence system would do about it.",
     open: "open in calendly",
-    response: "// response within 24 hours",
-    loading: "// loading calendar…",
+    response: "response within 24 hours",
+    loading: "loading calendar…",
     iframeTitle: "Calendar to book a 30-minute call",
   },
 } as const;

@@ -22,11 +22,11 @@ const SUBLINE_END = 0.8;
 
 const COPY = {
   es: {
-    eyebrow: "// firma",
+    eyebrow: "firma",
     subline: "Inteligencia digital, construida aquí.",
   },
   en: {
-    eyebrow: "// signature",
+    eyebrow: "signature",
     subline: "Digital intelligence, built here.",
   },
 } as const;

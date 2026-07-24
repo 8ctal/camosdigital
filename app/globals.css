@@ -152,6 +152,13 @@ body {
   color: var(--color-accent2);
   font-weight: 600;
 }
+/* on phones the eyebrow wraps and stays centred instead of running off-screen */
+@media (max-width: 639px) {
+  .eyebrow {
+    white-space: normal;
+    letter-spacing: 0.16em;
+  }
+}
 
 /* comment annotation — // signal: live (brand font, muted register) */
 .annotation {

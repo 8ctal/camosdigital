@@ -26,8 +26,8 @@ const COPY = {
     sub: "Branding, marketing digital y software a medida — web y móvil. Diseñamos la marca, construimos el producto y lo hacemos crecer con datos e IA.",
     ctaStart: "agendar una llamada",
     ctaQuote: "cotizar mi proyecto",
-    fleeLabel: "// flee-001 — inteligencia residente",
-    signal: "// señal: en vivo",
+    fleeLabel: "flee-001 — inteligencia residente",
+    signal: "señal: en vivo",
   },
   en: {
     eyebrowRest: "digital — brand · marketing · software",
@@ -37,8 +37,8 @@ const COPY = {
     sub: "Branding, digital marketing and custom software — web and mobile. We design the brand, build the product and grow it with data and AI.",
     ctaStart: "book a call",
     ctaQuote: "get a quote",
-    fleeLabel: "// flee-001 — resident intelligence",
-    signal: "// signal: live",
+    fleeLabel: "flee-001 — resident intelligence",
+    signal: "signal: live",
   },
 } as const;
 
@@ -214,7 +214,6 @@ export function Hero() {
             data-magnetic=""
           >
             {t.ctaStart}
-            <span aria-hidden="true">→</span>
           </Button>
           <Button
             variant="ghost"
@@ -226,7 +225,6 @@ export function Hero() {
             }}
           >
             {t.ctaQuote}
-            <span aria-hidden="true">↓</span>
           </Button>
         </div>
       </div>

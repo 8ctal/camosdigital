@@ -50,7 +50,6 @@ export function PostCard({
           <span className="transition-[margin] duration-300 group-hover:mr-1">
             {locale === "es" ? "leer" : "read"}
           </span>
-          <span aria-hidden="true">→</span>
         </span>
       </div>
     </a>
